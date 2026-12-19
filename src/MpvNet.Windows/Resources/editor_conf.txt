@@ -1039,6 +1039,14 @@ option = yes     If the current file ends, go to the next file, keep the last fi
 option = no      If the current file ends, go to the next file. If idle is set to no, the player exits after the last file.
 option = always  Playback will never automatically advance to the next file.
 
+name = disc-menu
+file = mpv
+directory = Playback
+help = When set, opening a DVD or Blu-ray boots into the disc's interactive menu instead of automatically playing the longest title. Use Navigate > Disc Menu to return to the menu while playing. Blu-ray discs with BD-J menus additionally need a Java runtime.
+default = yes
+option = yes
+option = no
+
 name = keep-open-pause
 file = mpv
 directory = Playback

@@ -105,6 +105,7 @@ public class MainPlayer : MpvClient
         SetPropertyBool("input-default-bindings", true);
         SetPropertyBool("input-builtin-bindings", false);
         SetPropertyBool("input-media-keys", true);
+        SetPropertyBool("disc-menu", true);
 
         SetPropertyString("autocreate-playlist", "filter");
         SetPropertyString("media-controls", "yes");

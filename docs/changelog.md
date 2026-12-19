@@ -1,5 +1,11 @@
 
 - The Japanese translation was updated. Thanks to the translators!
+- DVD and Blu-ray menus are shown by default (mpv 0.42 `disc-menu`, can be
+  turned off in the settings editor under Playback). Keyboard and mouse
+  navigation work in disc menus, and there are new menu items
+  `Navigate > Disc Menu` (`Alt+m`) and `Navigate > Disc Pop-up Menu` (`Alt+M`).
+  These defaults apply to new `input.conf` files and to files without a menu
+  section; existing menu-based `input.conf` files need the lines added manually.
 
 # v7.1.2.0 (2026-01-09)
 

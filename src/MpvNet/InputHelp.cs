@@ -49,6 +49,9 @@ public static class InputHelp
         Add(b, new (_("Navigate"), "-"));
         Add(b, new (_("Navigate"), _("Title")));
         Add(b, new (_("Navigate"), _("Chapter")));
+        Add(b, new (_("Navigate"), "-"));
+        Add(b, new (_("Navigate"), _("Disc Menu"), "discnav menu", "Alt+m"));
+        Add(b, new (_("Navigate"), _("Disc Pop-up Menu"), "discnav popup", "Alt+M"));
 
         Add(b, new (_("Pan & Scan"), _("Decrease Size"), "add video-zoom -0.1", "Ctrl+-"));
         Add(b, new (_("Pan & Scan"), _("Increase Size"), "add video-zoom 0.1", "Ctrl++"));
@@ -248,6 +251,19 @@ public static class InputHelp
         Add(b, new ("", "", "script-binding select/menu", "g-m", _("On-Screen Menu")));
         Add(b, new ("", "", "script-binding select/menu", "MENU", _("On-Screen Menu")));
         Add(b, new ("", "", "script-binding select/menu", "Ctrl+p", _("On-Screen Menu")));
+
+        // Disc menu navigation. mpv.net sets input-builtin-bindings=no, so mpv's own
+        // {discnav} bindings are not active. The {discnav} section is only enabled
+        // by mpv while a DVD/Blu-ray menu is on screen.
+        Add(b, new ("", "", "{discnav} discnav up", "UP", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav down", "DOWN", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav left", "LEFT", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav right", "RIGHT", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav select", "ENTER", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav prev", "ESC", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav prev", "BS", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav mouse-move", "MOUSE_MOVE", _("Disc menu")));
+        Add(b, new ("", "", "{discnav} discnav mouse-click", "MBTN_LEFT", _("Disc menu")));
 
         return b;
 
