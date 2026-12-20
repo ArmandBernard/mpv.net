@@ -254,7 +254,9 @@ public static class InputHelp
 
         // Disc menu navigation. mpv.net sets input-builtin-bindings=no, so mpv's own
         // {discnav} bindings are not active. The {discnav} section is only enabled
-        // by mpv while a DVD/Blu-ray menu is on screen.
+        // by mpv while a DVD/Blu-ray menu is on screen. Mouse input is not bound here,
+        // MainForm forwards it (a {discnav} MBTN_LEFT binding would swallow clicks
+        // on the OSC buttons).
         Add(b, new ("", "", "{discnav} discnav up", "UP", _("Disc menu")));
         Add(b, new ("", "", "{discnav} discnav down", "DOWN", _("Disc menu")));
         Add(b, new ("", "", "{discnav} discnav left", "LEFT", _("Disc menu")));
@@ -262,8 +264,6 @@ public static class InputHelp
         Add(b, new ("", "", "{discnav} discnav select", "ENTER", _("Disc menu")));
         Add(b, new ("", "", "{discnav} discnav prev", "ESC", _("Disc menu")));
         Add(b, new ("", "", "{discnav} discnav prev", "BS", _("Disc menu")));
-        Add(b, new ("", "", "{discnav} discnav mouse-move", "MOUSE_MOVE", _("Disc menu")));
-        Add(b, new ("", "", "{discnav} discnav mouse-click", "MBTN_LEFT", _("Disc menu")));
 
         return b;
 

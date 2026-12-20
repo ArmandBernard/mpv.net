@@ -170,6 +170,8 @@ public class MainPlayer : MpvClient
 
         VideoRotate = GetPropertyInt("video-rotate");
 
+        ObservePropertyBool("disc-menu-active", value => DiscMenuActive = value);
+
         ObservePropertyInt("video-rotate", value =>
         {
             if (VideoRotate != value)
@@ -397,6 +399,14 @@ public class MainPlayer : MpvClient
 
         base.OnFileLoaded();
     }
+
+    /// <summary>
+    /// True while a DVD/Blu-ray menu (or pop-up menu) is on screen. Mouse events are then
+    /// forwarded to the disc, see MainForm. This is not done with {discnav} bindings in
+    /// input.conf because those take priority over the OSC and would swallow clicks on its
+    /// buttons.
+    /// </summary>
+    public bool DiscMenuActive { get; private set; }
 
     void ProcessBluRayLogMessage(string msg)
     {

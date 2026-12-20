@@ -1038,6 +1038,9 @@ public partial class MainForm : Form
 
                     if (MpvWindowHandle != IntPtr.Zero && !ignore)
                         m.Result = SendMessage(MpvWindowHandle, m.Msg, m.WParam, m.LParam);
+
+                    if (m.Msg == 0x0201 && Player.DiscMenuActive) // WM_LBUTTONDOWN
+                        Player.Command("discnav mouse-click");
                 }
                 break;
             case 0x001A: // WM_SETTINGCHANGE
@@ -1067,6 +1070,9 @@ public partial class MainForm : Form
                 {
                     Point pos = PointToClient(Cursor.Position);
                     Player.Command($"mouse {pos.X} {pos.Y}");
+
+                    if (Player.DiscMenuActive)
+                        Player.Command("discnav mouse-move");
                 }
 
                 if (IsCursorPosDifferent(_lastCursorPosition))
