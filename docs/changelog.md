@@ -1,5 +1,18 @@
 
 - The Japanese translation was updated. Thanks to the translators!
+- DVD and Blu-ray menus are shown by default (mpv 0.42 `disc-menu`, can be
+  turned off in the settings editor under Playback). Keyboard and mouse
+  navigation work in disc menus, and there are new menu items
+  `Navigate > Disc Menu` (`Alt+m`) and `Navigate > Disc Pop-up Menu` (`Alt+M`).
+  While a disc is open the OSC (bottom bar) shows two buttons at the right end
+  of its title row: `⌂` opens the disc menu and `▤` toggles the pop-up menu.
+  The OSC is hidden while a disc menu or pop-up is on screen so it doesn't cover
+  the menu, use `Esc` or the `Navigate > Disc Pop-up Menu` shortcut to leave it.
+  The keyboard defaults apply to new `input.conf` files and to files without a
+  menu section; existing menu-based `input.conf` files need the lines added
+  manually. Mouse input is forwarded to the disc by mpv.net itself, so
+  `{discnav} MOUSE_MOVE` and `{discnav} MBTN_LEFT` bindings should not be used,
+  they would block clicks on the OSC buttons.
 
 # v7.1.2.0 (2026-01-09)
 

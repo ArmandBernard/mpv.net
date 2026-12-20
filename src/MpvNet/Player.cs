@@ -105,6 +105,7 @@ public class MainPlayer : MpvClient
         SetPropertyBool("input-default-bindings", true);
         SetPropertyBool("input-builtin-bindings", false);
         SetPropertyBool("input-media-keys", true);
+        SetPropertyBool("disc-menu", true);
 
         SetPropertyString("autocreate-playlist", "filter");
         SetPropertyString("media-controls", "yes");
@@ -168,6 +169,12 @@ public class MainPlayer : MpvClient
         });
 
         VideoRotate = GetPropertyInt("video-rotate");
+
+        ObservePropertyBool("disc-menu-active", value =>
+        {
+            DiscMenuActive = value;
+            UpdateOscVisibilityForDiscMenu(value);
+        });
 
         ObservePropertyInt("video-rotate", value =>
         {
@@ -368,6 +375,7 @@ public class MainPlayer : MpvClient
     {
         base.OnEndFile(data);
         FileEnded = true;
+        HideDiscButtons();
     }
 
     protected override void OnVideoReconfig()
@@ -393,8 +401,107 @@ public class MainPlayer : MpvClient
             WasInitialSizeSet = false;
 
         TaskHelp.Run(UpdateTracks);
+        UpdateDiscButtons();
 
         base.OnFileLoaded();
+    }
+
+    /// <summary>
+    /// True while a DVD/Blu-ray menu (or pop-up menu) is on screen. Mouse events are then
+    /// forwarded to the disc, see MainForm. This is not done with {discnav} bindings in
+    /// input.conf because those take priority over the OSC and would swallow clicks on the
+    /// OSC buttons, for instance the one that closes the pop-up menu.
+    /// </summary>
+    public bool DiscMenuActive { get; private set; }
+
+    string? _oscVisibilityBeforeDiscMenu;
+
+    /// <summary>
+    /// The OSC would show up on mouse move and cover parts of the disc menu, and clicks
+    /// on it would not reach the menu. Hide it while a disc menu is on screen
+    /// and restore the previous mode afterwards.
+    /// </summary>
+    void UpdateOscVisibilityForDiscMenu(bool menuActive)
+    {
+        if (menuActive)
+        {
+            if (_oscVisibilityBeforeDiscMenu != null)
+                return;
+
+            // user-data strings are returned JSON quoted, for instance "auto" with the quotes
+            string current = GetPropertyString("user-data/osc/visibility").Trim('"');
+            _oscVisibilityBeforeDiscMenu = current == "" ? "auto" : current;
+            CommandV("script-message", "osc-visibility", "never", "silent");
+        }
+        else if (_oscVisibilityBeforeDiscMenu != null)
+        {
+            CommandV("script-message", "osc-visibility", _oscVisibilityBeforeDiscMenu, "silent");
+            _oscVisibilityBeforeDiscMenu = null;
+        }
+    }
+
+    int? _userOscButtonCount;
+    int _discButtonIndex;
+
+    /// <summary>
+    /// Shows two buttons in the OSC (mpv's on-screen controller) for the DVD/Blu-ray
+    /// menu while a disc is open. The OSC supports custom buttons defined via
+    /// script-opts, they are right aligned in the title row of the bottom bar.
+    ///
+    /// The buttons can't be removed again, mpv 0.42's osc.lua breaks when a custom button
+    /// that existed before is cleared (last_custom_button is never lowered). Therefore
+    /// they are blanked: non-breaking space as content and no command.
+    /// </summary>
+    void UpdateDiscButtons() => SetDiscButtons(GetPropertyString("current-demuxer") == "disc");
+
+    void HideDiscButtons() => SetDiscButtons(false);
+
+    void SetDiscButtons(bool isDisc)
+    {
+        if (!isDisc && _discButtonIndex == 0)
+            return;
+
+        // Custom buttons must be numbered without gaps starting at 1,
+        // so place the disc buttons after the ones defined by the user.
+        if (_discButtonIndex == 0)
+        {
+            _userOscButtonCount ??= CountUserOscButtons();
+            _discButtonIndex = _userOscButtonCount.Value + 1;
+        }
+
+        // The OSC gives each custom button a small fixed-size hitbox at the right edge of
+        // its text, so labels have to be a single glyph to stay clickable and not overlap.
+        // The glyphs render with the default OSD font fallback on Windows.
+        const string home = "\u2302";   // ⌂ disc menu (top menu)
+        const string panel = "\u25A4";  // ▤ pop-up menu
+        const string nbsp = "\u00A0";   // invisible, keeps the OSC element alive
+
+        SetOscButton(_discButtonIndex, isDisc ? home : nbsp, isDisc ? "discnav menu" : "");
+        SetOscButton(_discButtonIndex + 1, isDisc ? panel : nbsp, isDisc ? "discnav popup" : "");
+    }
+
+    void SetOscButton(int index, string content, string command)
+    {
+        string prefix = "osc-custom_button_" + index;
+        CommandV("change-list", "script-opts", "append", prefix + "_content=" + content);
+        CommandV("change-list", "script-opts", "append", prefix + "_mbtn_left_command=" + command);
+    }
+
+    int CountUserOscButtons()
+    {
+        var values = GetPropertyString("options/script-opts")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(it => it.Split('=', 2))
+            .Where(it => it.Length == 2)
+            .ToDictionary(it => it[0].Trim(), it => it[1], StringComparer.Ordinal);
+
+        int count = 0;
+
+        while (values.TryGetValue("osc-custom_button_" + (count + 1) + "_content", out string? content) &&
+               content != "")
+            count++;
+
+        return count;
     }
 
     void ProcessBluRayLogMessage(string msg)
