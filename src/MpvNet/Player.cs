@@ -170,7 +170,11 @@ public class MainPlayer : MpvClient
 
         VideoRotate = GetPropertyInt("video-rotate");
 
-        ObservePropertyBool("disc-menu-active", value => DiscMenuActive = value);
+        ObservePropertyBool("disc-menu-active", value =>
+        {
+            DiscMenuActive = value;
+            UpdateOscVisibilityForDiscMenu(value);
+        });
 
         ObservePropertyInt("video-rotate", value =>
         {
@@ -409,6 +413,32 @@ public class MainPlayer : MpvClient
     /// OSC buttons, for instance the one that closes the pop-up menu.
     /// </summary>
     public bool DiscMenuActive { get; private set; }
+
+    string? _oscVisibilityBeforeDiscMenu;
+
+    /// <summary>
+    /// The OSC would show up on mouse move and cover parts of the disc menu, and clicks
+    /// on it would not reach the menu. Hide it while a disc menu is on screen
+    /// and restore the previous mode afterwards.
+    /// </summary>
+    void UpdateOscVisibilityForDiscMenu(bool menuActive)
+    {
+        if (menuActive)
+        {
+            if (_oscVisibilityBeforeDiscMenu != null)
+                return;
+
+            // user-data strings are returned JSON quoted, for instance "auto" with the quotes
+            string current = GetPropertyString("user-data/osc/visibility").Trim('"');
+            _oscVisibilityBeforeDiscMenu = current == "" ? "auto" : current;
+            CommandV("script-message", "osc-visibility", "never", "silent");
+        }
+        else if (_oscVisibilityBeforeDiscMenu != null)
+        {
+            CommandV("script-message", "osc-visibility", _oscVisibilityBeforeDiscMenu, "silent");
+            _oscVisibilityBeforeDiscMenu = null;
+        }
+    }
 
     int? _userOscButtonCount;
     int _discButtonIndex;
